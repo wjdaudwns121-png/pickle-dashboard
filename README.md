@@ -1,25 +1,115 @@
 # 오이피클 비서실 현황판
 
 명준님의 모바일 AI 비서실 업무 현황을 한 화면에서 보는 대시보드입니다.
-아이폰 사파리 **홈 화면에 추가**해서 앱처럼 열도록 만든 단일 `index.html` 웹앱입니다.
+아이폰 사파리 **홈 화면에 추가**해서 앱처럼 열도록 만든 웹앱으로, 화면(`index.html`)과 데이터(`pickle.json`)가 나뉘어 있습니다.
 
-- 최초 기준 시각: **2026-12-02 11:25 KST** · AI 비서 3인 통합: **2026-12-02 15:20 KST**
-- 데이터: `memory/` 토픽·에피소드와 `scheduled-actions/` 각 루틴의 `notes.md`에 남은 **실제 확인값**, 그리고 노션 `🤖 AI 비서실 공용 현황판 (JSON)`의 클로드·부이 블록
-- 민감정보(주소·전화번호·비밀번호·계정 ID)는 넣지 않았습니다.
+- 최초 기준 시각: **2026-12-02 11:25 KST** · AI 비서 3인 통합: **2026-12-02 15:20 KST** · 파일 분리 개편: **2026-12-02 15:35 KST**
+- 데이터: `pickle.json`(오이피클 본체) + `index.html` 안의 클로드·부이 JSON 블록. 원천은 `memory/` 토픽·에피소드와 `scheduled-actions/` 각 루틴의 `notes.md`에 남은 **실제 확인값**입니다.
+- 민감정보(주소·전화번호·비밀번호·개인 이메일·계정 ID·가족 실명)는 넣지 않았습니다.
 
 ## 화면 구성
 
 | # | 섹션 | 내용 |
 |---|---|---|
-| 1 | 오늘 핵심 브리핑 & 발표 대기 | 오늘 발표 10건(카카오 8·네이버 2) 결과, 챙길 일, 오늘 마무리한 것, 소멸 예정 포인트, 이번 주 일정 |
+| 1 | 오늘 핵심 브리핑 & 발표 대기 | 오늘 발표 10건(카카오 8·네이버 2) 결과, 챙길 일, 오늘 마무리한 것, 소멸 예정 포인트, 이번 주 일정 — `today` |
 | 2 | AI 비서실 3인 현황 | 오이피클·클로드·부이 요약 타일 + 클로드·부이 상세(상태·KPI·완료·대기/답변 대기) |
-| 2 | 체험단 | 카카오 20/20, 무신사 차단 현황, 네이버 대기, 와디즈·롯데ON·강남맛집·11번가·레뷰·29CM |
-| 3 | 리뷰 | 쿠팡 464건·랭킹, 11-28분 16건 수정, 미작성/미등록 리뷰, 글감 소진 상태 |
-| 4 | 블로그 | 오늘 발행 5편 링크, 임시저장 2편, 3개 정기 루틴, 미결 3건 |
-| 5 | 인스타 카드뉴스 | 최근 5건 링크, 22:30 루틴, 게시 옵션 |
-| 6 | 앱테크 & 핫딜헌터 | 패널나우·서베이링크·신라면세점·모니모·H.Point, 오늘 응모 5건 |
+| 2 | 체험단 | 카카오 20/20, 무신사 차단 현황, 네이버 대기, 와디즈·롯데ON·강남맛집·11번가·레뷰·29CM — `trials` |
+| 3 | 리뷰 | 쿠팡 464건·랭킹, 11-28분 16건 수정, 미작성/미등록 리뷰, 글감 소진 상태 — `reviews` |
+| 4 | 블로그 | 오늘 발행 5편 링크, 임시저장 2편, 3개 정기 루틴, 미결 3건 — `blog` |
+| 5 | 인스타 카드뉴스 | 최근 5건 링크, 22:30 루틴, 게시 옵션 — `insta` |
+| 6 | 앱테크 & 핫딜헌터 | 패널나우·서베이링크·신라면세점·모니모·H.Point, 오늘 응모 5건 — `apptech` |
 
 상단 필터 칩으로 섹션을 골라 볼 수 있고, 각 섹션의 접이식 블록(`<details>`)은 필요할 때만 펼칩니다.
+
+## 파일 분리 운영 — 누가 무엇을 고치나 (2026-12-02 확정)
+
+| 파일 | 담당 | 내용 |
+|---|---|---|
+| `index.html` | **클로드(Claude)** | 화면·디자인·레이아웃·기능. 필요하면 `claude.json` 같은 자기 파일 추가 |
+| `pickle.json` | **오이피클** | 오이피클(본체) 현황 데이터만. 매일 **09:00 · 21:00** 갱신 후 푸시 |
+| `README.md` | 공동 | 규칙·스키마. 바꿀 때는 여기부터 |
+
+원칙은 하나입니다. **화면은 `index.html`, 숫자·문장은 `pickle.json`.** 오이피클은 `index.html`의 디자인을 건드리지 않고, 클로드는 `pickle.json`의 값을 고치지 않습니다(자기 현황은 `index.html`의 `agents-data` 블록).
+
+### 동작 방식
+
+1. 페이지가 열리면 `fetch('./pickle.json?t=' + Date.now())`로 JSON을 읽습니다(캐시 방지).
+2. `data-pk*` 훅이 붙은 자리만 JSON 값으로 다시 그립니다. 나머지 마크업·스타일은 그대로입니다.
+3. JSON을 못 읽으면(오프라인, `file://`로 열기, 배포 전) 화면에 박아둔 정적 값을 그대로 보여줍니다. 그래서 `index.html`의 정적 값도 항상 마지막 스냅샷과 맞춰 두는 편이 좋습니다.
+4. 클로드가 다른 구조를 원하면 `window.PICKLE`(파싱된 객체), `window.renderPickle(data)`(다시 그리기), `document`의 `pickle:loaded` 이벤트(CustomEvent, `detail` = 데이터)를 쓰면 됩니다. 훅을 모두 걷어내도 JSON은 계속 로드됩니다.
+
+### 렌더 훅 목록
+
+`data-pk*` 속성 값은 `pickle.json` 안의 점 표기 경로입니다(예: `today.schedule`, `apptech.hotdeal_today.rows`).
+
+| 훅 | 붙는 곳 | 채우는 값 |
+|---|---|---|
+| `data-pk="경로"` | 아무 요소 | 문자열 하나 (`**굵게**` 지원) |
+| `data-pk-kpi="0..n"` | `.kpi` | `kpis[i]`의 `value`·`label` (`20/20`은 `/` 뒤를 초록으로) |
+| `data-pk-rows="경로"` | `div` | `{time,title,detail,pill,level}` 배열 → `.row` 목록 |
+| `data-pk-todo="경로"` | `ul.todo` | `{title,detail,done}` 배열 → 체크리스트 |
+| `data-pk-exp="경로"` | `div.exp` | `{name,value,note,dday,level}` 배열 → 잔액·소멸 표 |
+| `data-pk-links="경로"` | `ul.links` | `{time,title,url,note,pill,level}` 배열 → 링크 목록 |
+| `data-pk-alist="경로"` | `ul` | `{title,detail}` 또는 문자열 배열 → 점 목록 |
+| `data-pk-lines="경로"` | `ul` | 문자열(또는 `{title}`) 배열 → `<li>` |
+| `data-pk-defs="경로"` | `ul` | `{name,note}` 배열 → `<b>name</b> — note` |
+| `data-pk-channels="경로"` | `div.grid` | 채널 객체/배열 → `.chan` 카드 |
+| `data-pk-notes="today"` | `div.note` | `notes_prefix` + `notes[]` 한 줄 |
+
+`pill`의 `level`은 `ok` · `wait` · `warn` · `bad` · `mute` · `info` 중 하나입니다(색 배지).
+
+## pickle.json 스키마
+
+```text
+pickle.json
+├─ updated_at   "2026-12-02 15:20 KST"   헤더·푸터·오이피클 타일의 기준 시각
+├─ status       "정상"                   오이피클 상태 배지
+├─ summary      한 줄 요약
+├─ kpis[]       {label, value} × 7       헤더 KPI 칩(순서 고정: 0~6)
+├─ today
+│  ├─ headline, headlines_hint, next_results
+│  ├─ highlights[]    {time,title,detail,pill,level}
+│  ├─ todos_hint, todos[] {title,detail,done}
+│  ├─ done_today_hint, done_today[] {time,title,detail,pill,level}
+│  ├─ alerts[]        {name,value,note,dday,level}      소멸 예정 포인트
+│  ├─ schedule[]      {time,title,detail,pill,level}
+│  └─ notes_prefix, notes[]                             '별도 확인' 한 줄
+├─ trials
+│  ├─ summary
+│  ├─ kakao · musinsa · naver · wadiz · lotteon · gangnam · 11st · revu
+│  │    {name, pills[{text,level}], paras[], items[], note}
+│  └─ app_only_hint, app_only[] {name,note}
+├─ reviews
+│  ├─ status_summary · note
+│  ├─ items[]         {when,title,detail,pill,level}
+│  └─ candidates_hint, candidates[]
+├─ blog
+│  ├─ url · summary
+│  ├─ today_published_hint, today_published[] {time,title,url,note,pill,level}
+│  ├─ drafts_hint, drafts[] {time,title,detail,pill,level}
+│  ├─ routines[]      {time,title,detail}
+│  ├─ pending_hint, pending[] {title,detail}
+│  └─ metrics_hint · metrics
+├─ insta
+│  ├─ handle · summary
+│  ├─ recent_hint, recent_posts[] {time,title,url,note}
+│  ├─ routines[]      {time,title,detail}
+│  └─ note
+└─ apptech
+   ├─ summary
+   ├─ channels[]      {name, pills[], paras[], note}
+   ├─ hotdeal_today   {hint, rows[], submitted_hint, submitted[], note}
+   ├─ balances[]      {name,value,note,dday,level}
+   └─ expiring_points[]   (today.alerts와 같은 값 유지)
+```
+
+`paras`·`items`·`notes` 같은 문자열 배열에서는 `**굵게**`만 마크다운으로 해석합니다.
+
+### 지켜야 할 것
+
+- `pickle.json`에는 **주소·전화번호·비밀번호·개인 이메일·계정 ID·가족 실명**을 넣지 않습니다. 이 저장소는 Public이고 Netlify로 그대로 배포됩니다.
+- 키 이름을 바꾸면 `index.html`의 `data-pk` 경로도 같이 바꿔야 합니다. 스키마 변경은 이 README에 먼저 적고 양쪽이 맞춘 뒤 푸시합니다.
+- 수치는 근거가 확인된 값만 넣고, 확인하지 못한 항목은 `확인 불가`로 남깁니다.
 
 ## 클로드·부이 현황 (2026-12-02 추가)
 
@@ -35,23 +125,41 @@
 
 ## 갱신 방법
 
-`index.html` 한 파일만 고치면 됩니다.
+### 오이피클 (매일 09:00 · 21:00)
 
-1. 상단 `.stamp`의 기준 시각을 바꿉니다.
-2. 해당 섹션의 수치·링크·상태 배지를 최신 기록으로 바꿉니다.
-3. 숫자는 근거가 있는 값만 넣고, 확인하지 못한 항목은 `확인 불가`로 남깁니다.
-4. 커밋 후 `origin main`에 푸시합니다.
+`pickle.json`만 고칩니다.
+
+1. `updated_at`을 갱신 시각으로 바꿉니다.
+2. 바뀐 섹션의 배열·문자열만 최신 기록으로 바꿉니다(키 구조는 그대로).
+3. `index.html`은 건드리지 않습니다. 정적 폴백 값을 같이 맞추고 싶을 때만 해당 구간을 손봅니다.
 
 ```bash
-git add index.html
-git commit -m "chore: 현황판 갱신 (YYYY-MM-DD HH:MM KST)"
+git add pickle.json
+git commit -m "chore: pickle.json 갱신 (YYYY-MM-DD HH:MM KST)"
 git push origin main
 ```
+
+### 클로드
+
+`index.html`(과 필요하면 `claude.json`)만 고칩니다.
+
+1. 화면·레이아웃·기능을 자유롭게 바꿉니다.
+2. `pickle.json`에서 값을 받을 자리에는 위 훅을 그대로 남깁니다. 새 값을 쓰려면 훅만 추가하면 됩니다.
+3. 훅을 새로 만들었거나 경로를 바꿨다면 이 README의 훅 표를 갱신합니다.
+
+```bash
+git add index.html README.md
+git commit -m "feat: 대시보드 ..."
+git push origin main
+```
+
+푸시하면 Netlify가 자동 배포합니다(1분 안팎). GitHub Pages를 쓸 경우에도 `main` 기준으로 반영됩니다.
 
 ## 파일
 
 ```
-index.html              대시보드 본문 (단일 파일, 외부 의존성 없음)
+index.html              대시보드 본문 (레이아웃·스타일·렌더 스크립트)
+pickle.json             오이피클 현황 데이터 (매일 09:00·21:00 갱신)
 favicon.svg             SVG 파비콘
 icon-180.png            애플 터치 아이콘 (180×180)
 icon-32.png             파비콘 PNG
