@@ -1035,12 +1035,13 @@
     var a = data[key];
     if (!sec || !a || typeof a !== 'object') return;
     var stamp = a.updated_at || '';
-    if (stamp && sec.getAttribute('data-updated') === stamp) return;
+    if (stamp && sec.getAttribute('data-updated') === stamp) { sec.setAttribute('data-render', 'current'); return; }
     var host = sec.querySelector('.agent-body');
     if (!host) return;
     try {
       host.innerHTML = build(a);
       if (stamp) sec.setAttribute('data-updated', stamp);
+      sec.setAttribute('data-render', 'rebuilt');
       var p = sec.querySelector('.card-head p');
       if (p) p.textContent = (a.status || '') + (stamp ? ' · ' + stamp + ' 갱신' : '');
     } catch (e) { /* 실패해도 기존 지면을 그대로 둔다 */ }
