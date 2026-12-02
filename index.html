@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>오이피클 비서실 현황판</title>
 <meta name="description" content="체험단·리뷰·블로그·인스타그램·앱테크와 AI 비서 3인(오이피클·클로드·부이) 현황을 한눈에 보는 비서실 대시보드">
+<meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d3f28">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -347,8 +348,43 @@
   }
   footer .rule{height:1px;background:var(--line);margin:8px 0 14px}
   footer b{color:var(--ink-2);font-weight:700}
-  .src{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 0}
-  .src span{background:color-mix(in srgb,var(--line) 60%,transparent);border-radius:6px;padding:2px 7px;font-size:10.5px}
+  /* 오늘 먼저 볼 것 · 데이터 신선도 */
+  .stale{
+    margin:0 0 12px;padding:10px 13px;border-radius:14px;
+    background:var(--amber-bg);color:var(--amber);
+    border:1px solid color-mix(in srgb,var(--amber) 30%,transparent);
+    font-size:12.5px;line-height:1.5;font-weight:600;
+  }
+  .top3{
+    margin:0 0 14px;padding:14px 16px 12px;border-radius:var(--radius);
+    background:var(--card);box-shadow:var(--shadow);
+    border:1px solid var(--line);border-left:4px solid var(--green-600);
+  }
+  .top3-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .top3-head b{font-size:15px;letter-spacing:-.02em}
+  .top3-head span{font-size:11.5px;color:var(--ink-3)}
+  .top3 ol{list-style:none;margin:10px 0 0;padding:0;counter-reset:t3}
+  .top3 li{
+    counter-increment:t3;display:flex;gap:10px;align-items:flex-start;
+    padding:8px 0;border-top:1px solid var(--line);font-size:13.5px;line-height:1.45;
+  }
+  .top3 li:first-child{border-top:0}
+  .top3 li::before{
+    content:counter(t3);flex:0 0 auto;width:20px;height:20px;border-radius:50%;
+    background:var(--lime-soft);color:var(--green-700);
+    font-size:11.5px;font-weight:800;display:grid;place-items:center;margin-top:1px;
+  }
+  .top3 li small{display:block;color:var(--ink-3);font-size:11.5px;margin-top:1px}
+  .top3 .t3-warn{margin:8px 0 0;font-size:12px;color:var(--red);font-weight:600}
+  .top3 .t3-empty{margin:10px 0 0;font-size:12.5px;color:var(--ink-3)}
+  .top3 a.more{display:inline-block;margin-top:6px;font-size:12px;color:var(--green-600);font-weight:700;text-decoration:none}
+  .age{
+    display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;
+    font-size:10.5px;font-weight:700;line-height:1.7;vertical-align:1px;
+    background:var(--amber-bg);color:var(--amber);
+  }
+  .stamp .age{background:rgba(255,255,255,.14);color:#e8f3d5}
+  .stamp .age.old{background:var(--amber-bg);color:var(--amber)}
 
   /* shared utilities */
   .muted{color:var(--ink-3)}
@@ -382,7 +418,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
         <circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3.2 2"></path>
       </svg>
-      <span data-pk="updated_at">2026-12-02 15:20 KST</span> 기준
+      <span data-pk="updated_at">2026-12-02 15:20 KST</span> 기준<span class="age" id="heroAge" hidden></span>
     </p>
     <div class="kpis">
       <div class="kpi" data-pk-kpi="0"><b>20<span>/20</span></b><em>카카오 체험단</em></div>
@@ -412,6 +448,16 @@
 </nav>
 
 <main>
+
+  <div class="stale" id="staleBar" role="status" hidden></div>
+
+  <!-- 0. 오늘 먼저 볼 것 (아래 '지금 챙길 것'에서 미완료 3건을 자동으로 가져옵니다) -->
+  <section class="top3" id="top3" aria-label="오늘 먼저 볼 것">
+    <div class="top3-head"><b>오늘 먼저 볼 것</b><span id="top3-count"></span></div>
+    <ol id="top3-list"></ol>
+    <p class="t3-warn" id="top3-warn" hidden></p>
+    <a class="more" href="#today">전체 브리핑 보기 →</a>
+  </section>
 
   <!-- 1. 오늘 -->
   <section class="card" data-cat="today" id="today">
@@ -447,7 +493,7 @@
       <ul class="todo" data-pk-todo="today.todos">
         <li class="done"><span class="box"></span><span><b>오늘 발표 10건 결과 확인</b><em>카카오 8 · 네이버 닥터펩티 2 — 전원 미당첨 확정(11:22)</em></span></li>
         <li class="done"><span class="box"></span><span><b>카카오 빈 8칸 복구</b><em>11:44 확률 상위 8건 추가 접수 → 활성 20/20 복구</em></span></li>
-        <li><span class="box"></span><span><b>서베이링크 앱 출석 + 900P 설문</b><em>출석은 앱 전용, 900P 설문(T:6999711-5569063)은 내일 12-03 마감</em></span></li>
+        <li><span class="box"></span><span><b>서베이링크 앱 출석 + 900P 설문</b><em>출석은 앱 전용, 900P 설문은 내일 12-03 마감</em></span></li>
         <li><span class="box"></span><span><b>패널나우 뽑기 티켓 2장</b><em>1P~1,000P 꽝 없음 · 승인 전에는 돌리지 않았습니다</em></span></li>
         <li><span class="box"></span><span><b>남소관 우육도삭면 글 사진 1장</b><em>도삭면을 들어 올린 사진이 빠진 채 7장으로 발행됨 · 추가 수정 여부</em></span></li>
         <li><span class="box"></span><span><b>11-29 맛집 2편 발행 승인</b><em>빠오즈푸 서울숲점 · 꿉당 성수점 (임시저장 유지 중)</em></span></li>
@@ -478,7 +524,7 @@
       <div class="row"><span class="when">12-14~16</span><span class="what"><b>의왕역 한신더휴(조합원 취소분)</b><small>신혼부부 특공 12-14 · 1순위 12-15~16 · 당첨 12-23 (오늘 공고)</small></span></div>
       </div>
 
-      <div class="note" data-pk-notes="today"><b>별도 확인:</b> 12-01 쿠팡 결제 5,900원(모던퀘스트 세안 헤어밴드 5종, 오늘 도착 예정) · 하나은행 퇴직연금 보안메일(미열람) · 구글 계정 2개 Windows 로그인 경고 · 12-01 13:48 SKT 개인정보 이용 내역 통지.</div>
+      <div class="note" data-pk-notes="today"><b>별도 확인:</b> 결제·보안 알림은 공개 화면에서 제외했습니다.</div>
     </div>
   </section>
 
@@ -894,13 +940,8 @@
 
 <footer>
   <div class="rule"></div>
-  <p><b><span data-pk="updated_at">2026-12-02 15:20 KST</span> 기준.</b> 토픽 기록 · 스케줄 notes · 오늘 에피소드에 남은 실제 확인값만 적었고, 확인되지 않은 수치는 비워 두었습니다. 클로드·부이 항목은 노션 공용 현황판에 각자 남긴 JSON 내용 그대로입니다.</p>
-  <p>주소·전화번호·계정 비밀번호 등 민감정보는 이 페이지에 넣지 않았습니다. 링크는 블로그·인스타그램 공개 게시물 주소입니다.</p>
-  <div class="src">
-    <span>MEMORY.md</span><span>체험단</span><span>앱테크</span><span>네이버 블로그</span><span>인스타 카드뉴스</span>
-    <span>카카오 notes</span><span>무신사 notes</span><span>핫딜헌터 notes</span><span>쿠팡 notes</span><span>12-02 에피소드</span>
-    <span>노션 공용 현황판</span>
-  </div>
+  <p><b><span data-pk="updated_at">2026-12-02 15:20 KST</span> 기준.</b> 확인된 값만 적었고, 확인되지 않은 수치는 비워 두었습니다. 클로드·부이 항목은 각자 공용 현황판에 남긴 내용 그대로입니다.</p>
+  <p>누구나 볼 수 있는 공개 페이지입니다. 결제·보안 알림과 설문 식별 번호는 화면에서 자동으로 가립니다. 링크는 블로그·인스타그램 공개 게시물 주소입니다.</p>
   <p style="margin-top:12px">오이피클 · 비서실 현황판</p>
 </footer>
 
@@ -1081,9 +1122,15 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
     });
   }
+  /* 공개 화면에서 가릴 식별 번호(설문 T:번호-번호 등) */
+  function scrub(s) {
+    return String(s == null ? '' : s).replace(/T:\d{5,}-\d{5,}/g, '설문 번호 생략');
+  }
+  /* 공개 화면에서 통째로 뺄 줄(결제 금액·보안 메일·로그인 경고·개인정보 통지) */
+  var REDACT = /보안\s?메일|로그인\s?경고|개인정보\s?이용|퇴직연금|결제\s?[\d,]+\s?원/;
   /* **굵게** 만 지원하는 최소 마크다운 */
   function md(s) {
-    return esc(s).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+    return esc(scrub(s)).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
   }
   function pill(t, l) {
     return t ? '<span class="pill ' + esc(l || 'mute') + '">' + esc(t) + '</span>' : '';
@@ -1192,8 +1239,12 @@
     each('data-pk-defs', function (el, v) { el.innerHTML = R.defs(v); });
     each('data-pk-channels', function (el, v) { el.innerHTML = R.channels(v); });
     each('data-pk-notes', function (el, v) {
-      el.innerHTML = '<b>' + esc(v.notes_prefix || '') + '</b> ' +
-        (v.notes || []).map(md).join(' · ');
+      var kept = [], hidden = 0;
+      (v.notes || []).forEach(function (n) {
+        if (REDACT.test(String(n))) hidden++; else kept.push(n);
+      });
+      if (hidden) kept.push('결제·보안 알림 ' + hidden + '건은 공개 화면에서 제외했습니다');
+      el.innerHTML = '<b>' + esc(v.notes_prefix || '') + '</b> ' + kept.map(md).join(' · ');
     });
 
     var kpis = PK.kpis || [];
@@ -1239,6 +1290,144 @@
   } else {
     load();
   }
+})();
+</script>
+
+<script>
+/* ── 화면 보강(클로드 담당): 오늘 먼저 볼 것 · 갱신 시각 · 경고 상태 ───────
+   pickle.json 값을 고치지 않고 화면에서만 계산합니다.
+   - 오늘 먼저 볼 것: '지금 챙길 것' 중 미완료 3건 + 오늘 소멸 항목
+   - 갱신 시각: 헤더 '기준' 시각이 오래되면 안내 띠를 띄움(루틴은 09:00·21:00)
+   - 'MM-DD 기준' 문구가 이틀 넘게 지났으면 'N일 전' 표시
+   - 오이피클 상태: 정상이어도 긴급/주의 항목이 있으면 배지를 바꿈 */
+(function () {
+  var STALE_HOURS = 14;
+  var DAY = 86400000;
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+
+  function parseStamp(s) {
+    var m = /(\d{4})-(\d{2})-(\d{2})\s+(\d{1,2}):(\d{2})/.exec(String(s || ''));
+    if (!m) return null;
+    return new Date(m[1] + '-' + m[2] + '-' + m[3] + 'T' + ('0' + m[4]).slice(-2) + ':' + m[5] + ':00+09:00');
+  }
+  function ago(ms) {
+    var min = Math.max(0, Math.round(ms / 60000));
+    if (min < 60) return min + '분 전';
+    var h = Math.floor(min / 60);
+    if (h < 48) return h + '시간 전';
+    return Math.floor(h / 24) + '일 전';
+  }
+
+  function freshness() {
+    var stamp = $('.stamp [data-pk="updated_at"]');
+    var at = stamp && parseStamp(stamp.textContent);
+    var age = $('#heroAge'), bar = $('#staleBar');
+    if (!at || !age) return;
+    var diff = Date.now() - at.getTime();
+    age.hidden = false;
+    age.textContent = ago(diff);
+    var old = diff > STALE_HOURS * 3600000;
+    age.classList.toggle('old', old);
+    if (bar) {
+      bar.hidden = !old;
+      if (old) bar.textContent = '오이피클 데이터가 ' + ago(diff) + ' 기준입니다. 보통 09:00 · 21:00에 갱신되니 지금 값과 다를 수 있어요.';
+    }
+  }
+
+  function dateAges() {
+    var now = new Date(Date.now() + 9 * 3600000);
+    var y = now.getUTCFullYear();
+    var today = Date.UTC(y, now.getUTCMonth(), now.getUTCDate());
+    $$('.hint, .cnt, small, em, .muted').forEach(function (el) {
+      if (el.children.length) return;
+      var m = /(\d{1,2})-(\d{1,2})\s*기준/.exec(el.textContent);
+      if (!m) return;
+      var t = Date.UTC(y, +m[1] - 1, +m[2]);
+      var days = Math.round((today - t) / DAY);
+      if (days < 2 || days > 300) return;
+      var b = document.createElement('span');
+      b.className = 'age';
+      b.textContent = days + '일 전 데이터';
+      el.appendChild(b);
+    });
+  }
+
+  function top3() {
+    var list = $('#top3-list');
+    if (!list) return;
+    list.innerHTML = '';
+    var open = $$('[data-pk-todo="today.todos"] li').filter(function (li) { return !li.classList.contains('done'); });
+    var total = $$('[data-pk-todo="today.todos"] li').length;
+    open.slice(0, 3).forEach(function (li) {
+      var b = $('b', li), em = $('em', li);
+      var item = document.createElement('li');
+      var t = document.createElement('span');
+      t.textContent = b ? b.textContent : li.textContent;
+      if (em) {
+        var s = document.createElement('small');
+        s.textContent = em.textContent;
+        t.appendChild(s);
+      }
+      item.appendChild(t);
+      list.appendChild(item);
+    });
+    var cnt = $('#top3-count');
+    if (cnt) cnt.textContent = total ? '미완료 ' + open.length + ' / 전체 ' + total : '';
+    if (!open.length) {
+      var p = document.createElement('p');
+      p.className = 't3-empty';
+      p.textContent = total ? '확인이 필요한 항목이 없습니다.' : '불러올 항목이 없습니다.';
+      list.parentNode.insertBefore(p, list.nextSibling);
+    } else {
+      var old = $('.t3-empty', $('#top3'));
+      if (old) old.remove();
+    }
+    var warn = $('#top3-warn');
+    var due = $$('[data-pk-exp="today.alerts"] .erow').filter(function (r) { return $('.pill.bad', r); });
+    if (warn) {
+      warn.hidden = !due.length;
+      warn.textContent = due.length
+        ? '오늘 소멸: ' + due.map(function (r) { return $('.name', r).textContent; }).join(', ')
+        : '';
+    }
+  }
+
+  function statusBadge() {
+    var PK = window.PICKLE;
+    var el = $('.agent .pill[data-pk="status"]');
+    if (!PK || !el) return;
+    var bad = 0, warn = 0;
+    function count(lv) { if (lv === 'bad') bad++; else if (lv === 'warn') warn++; }
+    ((PK.today && PK.today.alerts) || []).forEach(function (a) { count(a.level); });
+    ((PK.today && PK.today.schedule) || []).forEach(function (a) { count(a.level); });
+    var tr = PK.trials || {};
+    Object.keys(tr).forEach(function (k) {
+      var c = tr[k];
+      if (c && typeof c === 'object' && Array.isArray(c.pills)) c.pills.forEach(function (p) { count(p.level); });
+    });
+    var base = String(PK.status || '');
+    if (!/정상/.test(base) || (!bad && !warn)) return;
+    el.textContent = base + ' · ' + (bad ? '긴급 ' + bad + ' · ' : '') + '주의 ' + warn;
+    el.className = 'pill ' + (bad ? 'bad' : 'warn');
+    el.title = '체험단 · 소멸 포인트 · 일정에서 긴급/주의 표시가 있는 항목 수';
+  }
+
+  function run() {
+    freshness();
+    dateAges();
+    top3();
+    statusBadge();
+  }
+
+  document.addEventListener('pickle:loaded', run);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', run);
+  } else {
+    run();
+  }
+  setInterval(freshness, 60000);
 })();
 </script>
 </body>
