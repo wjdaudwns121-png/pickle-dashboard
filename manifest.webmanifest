@@ -1,0 +1,18 @@
+{
+  "name": "오이피클 비서실 현황판",
+  "short_name": "비서실 현황판",
+  "description": "체험단·리뷰·블로그·인스타그램·앱테크 현황을 한눈에 보는 비서실 대시보드",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0d3f28",
+  "theme_color": "#0d3f28",
+  "icons": [
+    { "src": "./icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
