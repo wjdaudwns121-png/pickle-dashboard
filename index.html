@@ -348,6 +348,26 @@
   }
   footer .rule{height:1px;background:var(--line);margin:8px 0 14px}
   footer b{color:var(--ink-2);font-weight:700}
+  /* 상단 요약 타일 */
+  .sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0 0}
+  .tile{
+    appearance:none;font:inherit;color:#fff;text-align:left;cursor:pointer;
+    background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);
+    border-radius:16px;padding:11px 14px 12px;
+  }
+  .tile:active{transform:scale(.98)}
+  .tile em{display:block;font-style:normal;font-size:12.5px;color:#c8dfcd;font-weight:600}
+  .tile b{display:block;font-size:30px;line-height:1.15;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:2px}
+  .tile b span{font-size:13px;font-weight:600;color:var(--lime);margin-left:2px}
+  .tile small{display:block;font-size:11px;color:#b6d0bd;margin-top:1px}
+  .tile.wide{grid-column:1 / -1}
+  .tile.hot{background:var(--lime);border-color:var(--lime);color:var(--green-900)}
+  .tile.hot em,.tile.hot small{color:#2d4a14}
+  .tile.hot b span{color:#2d4a14}
+  .tile.zero.hot{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.14);color:#fff}
+  .tile.zero.hot em,.tile.zero.hot small{color:#c8dfcd}
+  .tile.zero.hot b span{color:var(--lime)}
+  .top3 .t3-who{display:inline-block;margin-right:6px;padding:0 6px;border-radius:999px;background:var(--blue-bg);color:var(--blue);font-size:10.5px;font-weight:700;line-height:1.7}
   /* 오늘 먼저 볼 것 · 데이터 신선도 */
   .stale{
     margin:0 0 12px;padding:10px 13px;border-radius:14px;
@@ -420,14 +440,12 @@
       </svg>
       <span data-pk="updated_at">2026-12-02 15:20 KST</span> 기준<span class="age" id="heroAge" hidden></span>
     </p>
-    <div class="kpis">
-      <div class="kpi" data-pk-kpi="0"><b>20<span>/20</span></b><em>카카오 체험단</em></div>
-      <div class="kpi" data-pk-kpi="1"><b>0<span>/10</span></b><em>오늘 발표 당첨</em></div>
-      <div class="kpi" data-pk-kpi="2"><b>23<span>회차</span></b><em>부이 카드뉴스</em></div>
-      <div class="kpi" data-pk-kpi="3"><b>5</b><em>클로드·부이 대기</em></div>
-      <div class="kpi" data-pk-kpi="4"><b>5</b><em>오늘 블로그</em></div>
-      <div class="kpi" data-pk-kpi="5"><b>21</b><em>인스타 게시물</em></div>
-      <div class="kpi" data-pk-kpi="6"><b>1,407<span>P</span></b><em>서베이링크</em></div>
+    <div class="sum" id="sumGrid">
+      <button class="tile" data-go="insta" type="button"><em>인스타</em><b data-v="insta">3<span>건</span></b><small data-s="insta">오늘 · 누적 21</small></button>
+      <button class="tile" data-go="blog" type="button"><em>블로그</em><b data-v="blog">5<span>건</span></b><small data-s="blog">오늘 발행</small></button>
+      <button class="tile" data-go="vooy" type="button"><em>카드뉴스</em><b data-v="card">1<span>건</span></b><small data-s="card">오늘 · 누적 23회차</small></button>
+      <button class="tile" data-go="trial" type="button"><em>체험단</em><b data-v="trial">20<span>건</span></b><small data-s="trial">활성 · 오늘 발표 10 · 당첨 0</small></button>
+      <button class="tile wide hot" data-go="top3" type="button"><em>승인·답변 대기</em><b data-v="wait">8<span>건</span></b><small data-s="wait">내가 확인할 것</small></button>
     </div>
   </div>
 </header>
@@ -451,9 +469,9 @@
 
   <div class="stale" id="staleBar" role="status" hidden></div>
 
-  <!-- 0. 오늘 먼저 볼 것 (아래 '지금 챙길 것'에서 미완료 3건을 자동으로 가져옵니다) -->
-  <section class="top3" id="top3" aria-label="오늘 먼저 볼 것">
-    <div class="top3-head"><b>오늘 먼저 볼 것</b><span id="top3-count"></span></div>
+  <!-- 0. 승인·답변 대기 (오이피클 '지금 챙길 것' 미완료 + 부이 대기 항목을 자동 집계) -->
+  <section class="top3" id="top3" aria-label="승인·답변 대기">
+    <div class="top3-head"><b>승인·답변 대기</b><span id="top3-count"></span></div>
     <ol id="top3-list"></ol>
     <p class="t3-warn" id="top3-warn" hidden></p>
     <a class="more" href="#today">전체 브리핑 보기 →</a>
@@ -1354,35 +1372,56 @@
     });
   }
 
+  /* 부이 등 에이전트 JSON의 대기 항목(문자열 또는 {title}) */
+  function agentPending(key) {
+    var el = document.getElementById('agents-data');
+    if (!el) return [];
+    try {
+      var a = (JSON.parse(el.textContent) || {})[key];
+      return ((a && a.pending) || []).map(function (it) {
+        return typeof it === 'string' ? it : (it && (it.title || it.text || it.name)) || '';
+      }).filter(Boolean);
+    } catch (e) { return []; }
+  }
+
+  /* 내가 승인·답변해야 할 것: 오이피클 '지금 챙길 것' 미완료 + 부이 대기 항목 */
+  function pendingList() {
+    var out = [];
+    $$('[data-pk-todo="today.todos"] li').forEach(function (li) {
+      if (li.classList.contains('done')) return;
+      var b = $('b', li);
+      out.push({ who: '오이피클', text: b ? b.textContent : li.textContent });
+    });
+    agentPending('vooy').forEach(function (t) { out.push({ who: '부이', text: t }); });
+    return out;
+  }
+
   function top3() {
     var list = $('#top3-list');
     if (!list) return;
     list.innerHTML = '';
-    var open = $$('[data-pk-todo="today.todos"] li').filter(function (li) { return !li.classList.contains('done'); });
-    var total = $$('[data-pk-todo="today.todos"] li').length;
-    open.slice(0, 3).forEach(function (li) {
-      var b = $('b', li), em = $('em', li);
-      var item = document.createElement('li');
+    var items = pendingList();
+    items.forEach(function (it) {
+      var li = document.createElement('li');
       var t = document.createElement('span');
-      t.textContent = b ? b.textContent : li.textContent;
-      if (em) {
-        var s = document.createElement('small');
-        s.textContent = em.textContent;
-        t.appendChild(s);
-      }
-      item.appendChild(t);
-      list.appendChild(item);
+      var who = document.createElement('span');
+      who.className = 't3-who';
+      who.textContent = it.who;
+      t.appendChild(who);
+      t.appendChild(document.createTextNode(it.text));
+      li.appendChild(t);
+      list.appendChild(li);
     });
     var cnt = $('#top3-count');
-    if (cnt) cnt.textContent = total ? '미완료 ' + open.length + ' / 전체 ' + total : '';
-    if (!open.length) {
+    if (cnt) cnt.textContent = items.length + '건';
+    var box = $('#top3');
+    var old = $('.t3-empty', box);
+    if (old) old.remove();
+    if (!items.length) {
       var p = document.createElement('p');
       p.className = 't3-empty';
-      p.textContent = total ? '확인이 필요한 항목이 없습니다.' : '불러올 항목이 없습니다.';
+      p.textContent = '지금 확인할 항목이 없습니다.';
       list.parentNode.insertBefore(p, list.nextSibling);
-    } else {
-      var old = $('.t3-empty', $('#top3'));
-      if (old) old.remove();
     }
     var warn = $('#top3-warn');
     var due = $$('[data-pk-exp="today.alerts"] .erow').filter(function (r) { return $('.pill.bad', r); });
@@ -1392,7 +1431,55 @@
         ? '오늘 소멸: ' + due.map(function (r) { return $('.name', r).textContent; }).join(', ')
         : '';
     }
+    return items.length;
   }
+
+  /* 상단 요약 타일: 오늘 인스타·블로그·카드뉴스·체험단·대기 */
+  function summary(waitCount) {
+    var PK = window.PICKLE;
+    function set(key, v, sub) {
+      var b = $('[data-v="' + key + '"]'), s2 = $('[data-s="' + key + '"]');
+      if (b && v != null) b.innerHTML = String(v).replace(/[&<>]/g, '') + '<span>건</span>';
+      if (s2 && sub) s2.textContent = sub;
+    }
+    var now = new Date(Date.now() + 9 * 3600000);
+    var md = ('0' + (now.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + now.getUTCDate()).slice(-2);
+    if (PK) {
+      var posts = (PK.insta && PK.insta.recent_posts) || [];
+      var todayPosts = posts.filter(function (x) { return String(x.time || '').indexOf(md) === 0; }).length;
+      var total = /게시물\s*(\d+)/.exec((PK.insta && PK.insta.summary) || '');
+      set('insta', todayPosts, '오늘' + (total ? ' · 누적 ' + total[1] : ''));
+      var blog = (PK.blog && PK.blog.today_published) || [];
+      var drafts = (PK.blog && PK.blog.drafts) || [];
+      set('blog', blog.length, '오늘 발행' + (drafts.length ? ' · 임시저장 ' + drafts.length : ''));
+      var k = PK.kpis || [];
+      var act = /^(\d+)\s*\//.exec(String((k[0] && k[0].value) || ''));
+      var win = /^(\d+)\s*\/\s*(\d+)/.exec(String((k[1] && k[1].value) || ''));
+      if (act) set('trial', act[1], '활성' + (win ? ' · 오늘 발표 ' + win[2] + ' · 당첨 ' + win[1] : ''));
+    }
+    try {
+      var ag = JSON.parse($('#agents-data').textContent);
+      var kv = ((ag.vooy && ag.vooy.kpis) || []).map(function (x) { return String(x.label) + ' ' + String(x.value); }).join(' | ');
+      var today = /카드뉴스\s*(\d+)\s*회차/.exec(kv);
+      var cum = /카드뉴스 누적\s*(\d+)\s*회차/.exec(kv);
+      if (today) set('card', today[1], '오늘' + (cum ? ' · 누적 ' + cum[1] + '회차' : ''));
+    } catch (e) {}
+    if (waitCount != null) {
+      set('wait', waitCount, waitCount ? '내가 확인할 것' : '확인할 것 없음');
+      var hot = $('.tile.hot');
+      if (hot) hot.classList.toggle('zero', !waitCount);
+    }
+  }
+
+  $$('.tile').forEach(function (t) {
+    t.addEventListener('click', function () {
+      var go = t.getAttribute('data-go');
+      var chip = $('.chip[data-filter="' + go + '"]');
+      if (chip) chip.click();
+      var target = document.getElementById(go);
+      if (target) window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 60, behavior: 'smooth' });
+    });
+  });
 
   function statusBadge() {
     var PK = window.PICKLE;
@@ -1417,7 +1504,7 @@
   function run() {
     freshness();
     dateAges();
-    top3();
+    summary(top3());
     statusBadge();
   }
 

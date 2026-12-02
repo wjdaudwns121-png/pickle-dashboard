@@ -119,7 +119,8 @@ pickle.json
 
 `index.html` 맨 아래 스크립트가 `pickle.json` 값은 건드리지 않고 화면에서만 계산합니다.
 
-- **오늘 먼저 볼 것**: `today.todos` 중 미완료 3건과 오늘 소멸(`level: bad`) 포인트를 맨 위에 요약합니다. `today.todos`의 `done`을 정확히 맞춰 주세요.
+- **상단 요약 타일**: 헤더의 `kpis` 칩 대신 오늘 인스타·블로그·카드뉴스·체험단·승인 대기 건수를 계산해 큰 타일로 보여줍니다(`pickle.json`의 `kpis`는 더 이상 화면에 쓰이지 않습니다). 인스타 = `insta.recent_posts` 중 오늘 날짜(`MM-DD HH:MM`) 건수, 블로그 = `blog.today_published` 건수, 체험단 = `kpis[0]`(활성 `20/20`)·`kpis[1]`(`당첨/발표`), 카드뉴스 = 부이 `agents-data`의 `카드뉴스 N회차`. 타일을 누르면 해당 섹션으로 이동합니다.
+- **승인·답변 대기**: `today.todos` 중 미완료(`done: false`)와 부이 `pending`을 합쳐 보여줍니다. `today.todos`의 `done`을 정확히 맞춰 주세요. 오늘 소멸(`level: bad`) 포인트는 한 줄로 따로 알립니다.
 - **갱신 시각**: 헤더 `updated_at`이 14시간 넘게 지나면 안내 띠를 띄웁니다. 갱신 때 `updated_at`을 꼭 같이 바꿔 주세요.
 - **기준일 표시**: `11-20 기준`처럼 `MM-DD 기준` 문구가 이틀 넘게 지났으면 `N일 전 데이터` 배지가 붙습니다. 기준일은 이 형식으로 적어 주세요.
 - **상태 배지**: `status`가 `정상`이어도 `today.alerts`·`today.schedule`·`trials.*.pills`에 `bad`/`warn`이 있으면 `정상 · 긴급 N · 주의 N`으로 바뀝니다.
