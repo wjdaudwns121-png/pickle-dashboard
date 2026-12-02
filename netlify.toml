@@ -1,0 +1,9 @@
+[functions]
+  directory = "netlify/functions"
+
+# 게시판 원본은 별도 브랜치(ops-board)에만 있고, 혹시 모를 노출을 막기 위해 경로도 막아 둡니다.
+[[redirects]]
+  from = "/ops/*"
+  to = "/404.html"
+  status = 404
+  force = true

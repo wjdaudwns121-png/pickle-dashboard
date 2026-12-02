@@ -580,6 +580,22 @@
     </div>
   </section>
 
+  <!-- 1-B2. 대장 게시판 (텔레그램 대장 봇이 나눈 지시 현황) -->
+  <section class="card" data-cat="team board" id="board" hidden>
+    <div class="card-head">
+      <div class="ico" aria-hidden="true">📌</div>
+      <div>
+        <h2>지시 게시판</h2>
+        <p>텔레그램으로 내린 명령을 클로드가 나눈 현황</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="exp" id="boardCounts"></div>
+      <h3>최근 지시</h3>
+      <ul class="alist" id="boardRecent"></ul>
+    </div>
+  </section>
+
   <!-- 1-C. 클로드 -->
   <section class="card" data-cat="team claude" id="claude" data-agent="claude" data-updated="2026-12-02 15:20 KST">
     <div class="card-head">
@@ -1501,12 +1517,47 @@
     el.title = '체험단 · 소멸 포인트 · 일정에서 긴급/주의 표시가 있는 항목 수';
   }
 
+
+  /* 지시 게시판: 함수가 없거나 실패하면 카드를 숨겨 둡니다 */
+  function board() {
+    var sec = document.getElementById('board');
+    if (!sec || !window.fetch) return;
+    fetch('/.netlify/functions/board', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (d) {
+        if (!d || !d.counts) return;
+        var c = $('#boardCounts'), l = $('#boardRecent');
+        c.innerHTML = '';
+        ['pickle', 'vooy', 'claude'].forEach(function (k) {
+          var x = d.counts[k]; if (!x) return;
+          var row = document.createElement('div'); row.className = 'erow';
+          var n = document.createElement('span'); n.className = 'name'; n.textContent = x.name;
+          var v = document.createElement('span'); v.className = 'val';
+          v.textContent = '대기 ' + x['대기'] + ' · 진행 ' + x['진행'] + ' · 막힘 ' + x['막힘'] + ' · 완료 ' + x['완료'];
+          row.appendChild(n); row.appendChild(v); c.appendChild(row);
+        });
+        l.innerHTML = '';
+        (d.recent || []).forEach(function (t) {
+          var li = document.createElement('li');
+          var dot = document.createElement('span'); dot.className = 'dot' + (t.status === '완료' ? '' : ' wait');
+          var tx = document.createElement('span');
+          tx.appendChild(document.createTextNode(t.title));
+          var sm = document.createElement('small');
+          sm.textContent = t.id + ' · ' + t.to + ' · ' + t.status;
+          tx.appendChild(sm); li.appendChild(dot); li.appendChild(tx); l.appendChild(li);
+        });
+        sec.hidden = false;
+      })
+      .catch(function () {});
+  }
+
   function run() {
     freshness();
     dateAges();
     summary(top3());
     statusBadge();
   }
+  board();
 
   document.addEventListener('pickle:loaded', run);
   if (document.readyState === 'loading') {
