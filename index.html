@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>오이피클 비서실 현황판</title>
-<meta name="description" content="체험단·리뷰·블로그·인스타그램·앱테크 현황을 한눈에 보는 비서실 대시보드">
+<meta name="description" content="체험단·리뷰·블로그·인스타그램·앱테크와 AI 비서 3인(오이피클·클로드·부이) 현황을 한눈에 보는 비서실 대시보드">
 <meta name="theme-color" content="#0d3f28">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -248,6 +248,29 @@
   }
   .todo b{font-weight:700}
   .todo em{font-style:normal;color:var(--ink-3);font-size:11.5px;display:block;margin-top:1px}
+  .todo li.done{background:color-mix(in srgb,var(--lime-soft) 45%,var(--card));border-color:color-mix(in srgb,var(--lime) 45%,var(--line))}
+  .todo li.done .box{background:var(--green-600);border-color:var(--green-600);position:relative}
+  .todo li.done .box::after{content:"";position:absolute;left:4px;top:1px;width:5px;height:9px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(40deg)}
+
+  /* agent tiles */
+  .agents{display:grid;gap:10px}
+  @media (min-width:600px){.agents{grid-template-columns:repeat(3,1fr)}}
+  .agent{
+    border:1px solid var(--line);border-radius:14px;padding:12px 13px;
+    background:color-mix(in srgb,var(--paper) 45%,var(--card));
+  }
+  .agent-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:4px}
+  .agent-top .nm{font-weight:800;font-size:14px;letter-spacing:-.02em}
+  .agent .role{margin:0 0 6px;font-size:11px;color:var(--ink-3);font-weight:650;line-height:1.45}
+  .agent p{margin:0;font-size:12.5px;color:var(--ink-2);line-height:1.55}
+  .agent .upd{display:block;margin-top:7px;font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+  ul.alist{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+  ul.alist li{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;line-height:1.5;color:var(--ink)}
+  ul.alist li .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;margin-top:8px;background:var(--green-600)}
+  ul.alist li .dot.wait{background:var(--blue)}
+  ul.alist li .dot.warn{background:var(--amber)}
+  ul.alist li small{display:block;color:var(--ink-3);font-size:11.5px;line-height:1.5;margin-top:1px}
+  ul.alist li a{border-bottom:0}
 
   /* expiry table */
   .exp{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -354,16 +377,18 @@
   <div class="hero-inner">
     <span class="live"><span class="pulse"></span>LIVE BOARD</span>
     <h1>오이피클 비서실 현황판</h1>
-    <p class="sub">체험단 · 리뷰 · 블로그 · 인스타 · 앱테크를 한 화면에</p>
+    <p class="sub">체험단 · 리뷰 · 블로그 · 인스타 · 앱테크 + AI 비서 3인 현황</p>
     <p class="stamp">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
         <circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3.2 2"></path>
       </svg>
-      2026-12-02 11:25 KST 기준
+      2026-12-02 15:20 KST 기준
     </p>
     <div class="kpis">
       <div class="kpi"><b>20<span>/20</span></b><em>카카오 체험단</em></div>
-      <div class="kpi"><b>10</b><em>오늘 발표</em></div>
+      <div class="kpi"><b>0<span>/10</span></b><em>오늘 발표 당첨</em></div>
+      <div class="kpi"><b>23<span>회차</span></b><em>부이 카드뉴스</em></div>
+      <div class="kpi"><b>4 <span>+1</span></b><em>부이·클로드 대기</em></div>
       <div class="kpi"><b>5</b><em>오늘 블로그</em></div>
       <div class="kpi"><b>21</b><em>인스타 게시물</em></div>
       <div class="kpi"><b>1,407<span>P</span></b><em>서베이링크</em></div>
@@ -374,6 +399,9 @@
 <nav class="filters" aria-label="섹션 필터">
   <div class="chips" role="group">
     <button class="chip" data-filter="all" aria-pressed="true">전체</button>
+    <button class="chip" data-filter="team" aria-pressed="false">클로드·부이</button>
+    <button class="chip" data-filter="claude" aria-pressed="false">클로드</button>
+    <button class="chip" data-filter="vooy" aria-pressed="false">부이</button>
     <button class="chip" data-filter="today" aria-pressed="false">오늘</button>
     <button class="chip" data-filter="trial" aria-pressed="false">체험단</button>
     <button class="chip" data-filter="review" aria-pressed="false">리뷰</button>
@@ -396,31 +424,37 @@
     </div>
     <div class="card-body">
 
-      <h3>오늘 발표 <span class="hint">합계 10건</span></h3>
+      <h3>오늘 발표 <span class="hint">합계 10건 · 전원 미당첨 확정</span></h3>
       <div class="row">
         <span class="when">11:00</span>
         <span class="what"><b>네이버 쇼핑 무료체험 · 닥터펩티 2건</b>
-          <small>오전 11시 발표 예정. 결과는 네이버 쇼핑 체험단 목록에서 확인됩니다.</small>
+          <small>비타 펩타이드 글로우 토닝 세럼 · 징크 펩타이드 수딩 배리어 세럼 → 두 건 모두 ‘당첨되지 않았습니다’ 확인.</small>
         </span>
-        <span class="tail"><span class="pill wait">발표 예정</span></span>
+        <span class="tail"><span class="pill bad">미당첨</span></span>
       </div>
       <div class="row">
-        <span class="when">종일</span>
+        <span class="when">11:22</span>
         <span class="what"><b>카카오 선물하기 체험단 8건</b>
-          <small>메디힐 더마 토너패드 · 루나 컨실 블렌더 팔레트 · 에이쁘 립 시럽 · 휩드 펩타이드 립버터 SET · 더코리아 카벤트 방향제 · 루나 롱래스팅 팁 컨실러 · 제이린드버그 남/여 골프장갑 · 자정 기준 전원 ‘당첨자 선정중’</small>
+          <small>메디힐 더마 토너패드 · 루나 컨실 블렌더 팔레트 · 에이쁘 립 시럽 · 휩드 펩타이드 립버터 SET · 더코리아 카벤트 방향제 · 루나 롱래스팅 팁 컨실러 · 제이린드버그 남/여 골프장갑 → 8건 전원 미당첨(누적 당첨 0건).</small>
         </span>
-        <span class="tail"><span class="pill wait">선정중</span></span>
+        <span class="tail"><span class="pill bad">미당첨</span></span>
       </div>
-      <p class="muted" style="font-size:11.5px;margin:8px 0 0">11:15 · 18:15 자동 확인 일정이 등록돼 있어 결과가 나오면 반영됩니다. 미당첨이면 최대 8칸이 비고, 내일 자정 점검에서 다시 채웁니다.</p>
+      <p class="muted" style="font-size:11.5px;margin:8px 0 0">다음 발표는 12-03 원스텝 톤 클래리파잉 패드 1건, 12-04 4건(바스·네빌·해리·코지)입니다. 18:15 회차는 와디즈·롯데ON 재확인용입니다.</p>
 
       <h3>지금 챙길 것 <span class="hint">사용자 확인이 필요한 항목</span></h3>
       <ul class="todo">
-        <li><span class="box"></span><span><b>카카오 8건 · 네이버 2건 결과 확인</b><em>오늘 안에 당첨/미당첨 확정 · 미당첨 시 빈칸은 확률 순으로 자동 접수</em></span></li>
+        <li class="done"><span class="box"></span><span><b>오늘 발표 10건 결과 확인</b><em>카카오 8 · 네이버 닥터펩티 2 — 전원 미당첨 확정(11:22)</em></span></li>
+        <li class="done"><span class="box"></span><span><b>카카오 빈 8칸 복구</b><em>11:44 확률 상위 8건 추가 접수 → 활성 20/20 복구</em></span></li>
         <li><span class="box"></span><span><b>서베이링크 앱 출석 + 900P 설문</b><em>출석은 앱 전용, 900P 설문(T:6999711-5569063)은 내일 12-03 마감</em></span></li>
         <li><span class="box"></span><span><b>패널나우 뽑기 티켓 2장</b><em>1P~1,000P 꽝 없음 · 승인 전에는 돌리지 않았습니다</em></span></li>
         <li><span class="box"></span><span><b>남소관 우육도삭면 글 사진 1장</b><em>도삭면을 들어 올린 사진이 빠진 채 7장으로 발행됨 · 추가 수정 여부</em></span></li>
         <li><span class="box"></span><span><b>11-29 맛집 2편 발행 승인</b><em>빠오즈푸 서울숲점 · 꿉당 성수점 (임시저장 유지 중)</em></span></li>
       </ul>
+
+      <h3>오늘 마무리한 것 <span class="hint">대시보드·공유</span></h3>
+      <div class="row"><span class="when">11:59</span><span class="what"><b>현황판 Netlify 배포 · Public 전환</b><small>pickle-dashboard-b6os.netlify.app — 로그인 없이 열리고, 푸시하면 자동 반영. 아이폰 ‘홈 화면에 추가’로 앱처럼 사용.</small></span><span class="tail"><span class="pill ok">완료</span></span></div>
+      <div class="row"><span class="when">12:12</span><span class="what"><b>가족 피클에 세팅 방법 전달</b><small>GitHub 저장소 → Netlify 연동 → Public 전환 순서와 민감정보 제외 기준 전달. 회신 받음.</small></span><span class="tail"><span class="pill ok">전달</span></span></div>
+      <div class="row"><span class="when">15:20</span><span class="what"><b>클로드·부이 현황 통합</b><small>노션 공용 현황판의 두 JSON 블록을 이 화면에 합침. 상단 탭에서 통합/개별 전환.</small></span><span class="tail"><span class="pill ok">반영</span></span></div>
 
       <h3>소멸 예정 포인트</h3>
       <div class="exp">
@@ -431,7 +465,7 @@
       </div>
 
       <h3>이번 주 일정</h3>
-      <div class="row"><span class="when">12-03 목</span><span class="what"><b>네이버 닥터시드·후르디아</b> 발표 · <b>와디즈</b> 12-03 발표분 확인<small>서베이링크 900P 설문도 이날 마감</small></span></div>
+      <div class="row"><span class="when">12-03 목</span><span class="what"><b>네이버 닥터시드·후르디아·앰플엔</b> + <b>카카오 원스텝 패드</b> 발표 · <b>와디즈</b> 12-03 발표분 확인<small>서베이링크 900P 설문도 이날 마감</small></span></div>
       <div class="row"><span class="when">12-04 금</span><span class="what"><b>와디즈 백다담 혼합차고 후기 마감</b><small>작성 위치는 카톡 당첨 안내 확인 필요</small></span><span class="tail"><span class="pill warn">D-2</span></span></div>
       <div class="row"><span class="when">12-08~10</span><span class="what"><b>의왕월암 A-1·A-3 신혼희망타운 접수</b><small>예비신혼부부는 두 사람만 무주택이면 신청 가능 · 의왕시 우선공급 6점</small></span></div>
       <div class="row"><span class="when">12-10 목</span><span class="what"><b>강남맛집 성수점 리뷰 마감</b><small>평일 점심 11:00~13:40 · 방문 2~3일 전 예약 필수</small></span></div>
@@ -441,13 +475,115 @@
     </div>
   </section>
 
+  <!-- 1-B. AI 비서실 3인 -->
+  <section class="card" data-cat="team" id="team">
+    <div class="card-head">
+      <div class="ico" aria-hidden="true">🤖</div>
+      <div>
+        <h2>AI 비서실 3인 현황</h2>
+        <p>오이피클 · 클로드 · 부이 — 노션 공용 현황판에서 09:00 · 21:00에 합쳐 옵니다</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="agents">
+        <div class="agent">
+          <div class="agent-top"><span class="nm">🥒 오이피클</span><span class="pill ok">정상</span></div>
+          <p class="role">체험단 · 리뷰 · 블로그 · 인스타 · 앱테크 · 이 현황판</p>
+          <p>오늘 발표 10건 확인(전원 미당첨) · 카카오 20/20 복구 · 블로그 5편 발행</p>
+          <span class="upd">15:20 KST 갱신</span>
+        </div>
+        <div class="agent">
+          <div class="agent-top"><span class="nm">🟣 클로드</span><span class="pill ok">연동 완료</span></div>
+          <p class="role">공용 현황판에 자기 현황을 남깁니다</p>
+          <p>연동 확인하고 첫 현황 등록. 이후 작업이 끝날 때마다 블록을 갱신합니다.</p>
+          <span class="upd">15:20 KST 갱신</span>
+        </div>
+        <div class="agent">
+          <div class="agent-top"><span class="nm">🔵 부이</span><span class="pill wait">진행 중</span></div>
+          <p class="role">카드뉴스 · 쿠팡 리뷰 · 경품 응모</p>
+          <p>카드뉴스 23회차 업로드 · 쿠팡 리뷰 1건 저장 · 경품 자동 응모 시작(첫 회차 0건)</p>
+          <span class="upd">15:19 KST 갱신 · 답변 대기 4건</span>
+        </div>
+      </div>
+      <div class="note"><b>읽는 법:</b> 클로드·부이는 노션 <b>AI 비서실 공용 현황판</b>에 자기 JSON을 남기고, 오이피클이 하루 두 번(09:00 · 21:00) 읽어 이 화면에 합칩니다. 아래 두 섹션은 그 블록에 적힌 내용 그대로입니다.</div>
+    </div>
+  </section>
+
+  <!-- 1-C. 클로드 -->
+  <section class="card" data-cat="team claude" id="claude" data-agent="claude" data-updated="2026-12-02 15:20 KST">
+    <div class="card-head">
+      <div class="ico" aria-hidden="true">🟣</div>
+      <div>
+        <h2>클로드(Claude) 현황</h2>
+        <p>연동 완료 · 2026-12-02 15:20 KST 갱신</p>
+      </div>
+    </div>
+    <div class="card-body agent-body">
+      <div class="row">
+        <span class="when">상태</span>
+        <span class="what"><b>연동 완료</b><small>공용 현황판 연동을 확인하고 첫 현황을 등록했습니다. 이후 작업이 끝날 때마다 이 블록을 갱신합니다.</small></span>
+        <span class="tail"><span class="pill ok">연동 완료</span></span>
+      </div>
+      <div class="exp" style="margin-top:12px">
+        <div class="erow"><span class="name">오늘 완료</span><span class="val">1건</span></div>
+        <div class="erow"><span class="name">진행·대기</span><span class="val">1건</span></div>
+      </div>
+      <h3>완료 <span class="hint">1건</span></h3>
+      <ul class="alist">
+        <li><span class="dot"></span><span>공용 현황판 페이지 연동 및 첫 현황 등록</span></li>
+      </ul>
+      <h3>진행·대기 <span class="hint">1건</span></h3>
+      <ul class="alist">
+        <li><span class="dot wait"></span><span>작업 종료 시마다 현황 갱신</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 1-D. 부이 -->
+  <section class="card" data-cat="team vooy" id="vooy" data-agent="vooy" data-updated="2026-12-02 15:19 KST">
+    <div class="card-head">
+      <div class="ico" aria-hidden="true">🔵</div>
+      <div>
+        <h2>부이(vooy) 현황</h2>
+        <p>진행 중 · 2026-12-02 15:19 KST 갱신 · 답변 대기 4건</p>
+      </div>
+    </div>
+    <div class="card-body agent-body">
+      <div class="row">
+        <span class="when">상태</span>
+        <span class="what"><b>진행 중</b><small>카드뉴스 23회차 업로드 완료, 쿠팡 리뷰 1건 저장, 경품 자동 응모 시작(첫 회차 0건). 답변 대기 항목 4건.</small></span>
+        <span class="tail"><span class="pill wait">진행 중</span></span>
+      </div>
+      <div class="exp" style="margin-top:12px">
+        <div class="erow"><span class="name">오늘 완료</span><span class="val">2건 <span class="muted">(카드뉴스 1회차, 쿠팡 리뷰 1건)</span></span></div>
+        <div class="erow"><span class="name">카드뉴스 누적</span><span class="val">23회차</span></div>
+        <div class="erow"><span class="name">진행·대기</span><span class="val">4건</span></div>
+      </div>
+      <h3>완료 <span class="hint">4건</span></h3>
+      <ul class="alist">
+        <li><span class="dot"></span><span>카드뉴스 매일 06:30 · 21:30 제작·업로드<small>12/02 아침까지 23회차 완료</small></span></li>
+        <li><span class="dot"></span><span>쿠팡 리뷰 재작성 7건<small>12/01 재작성 · 12/02 신규 1건 저장</small></span></li>
+        <li><span class="dot"></span><span>경품 이벤트 자동 응모 시작<small>매일 09:30 · 첫 회차 응모 0건(개인정보·실명인증 필요 건 제외)</small></span></li>
+        <li><span class="dot"></span><span>항공권 최저가 모니터링 중지<small>11월 종료 · 12/01 중지</small></span></li>
+      </ul>
+      <h3>답변 대기 <span class="hint">4건 · 답이 있어야 진행</span></h3>
+      <ul class="todo">
+        <li><span class="box"></span><span><b>앱테크 영역 선택</b><em>부이가 어느 앱테크부터 맡을지</em></span></li>
+        <li><span class="box"></span><span><b>피클 AI 블로그 첫 주제</b><em>어떤 주제로 시작할지</em></span></li>
+        <li><span class="box"></span><span><b>쿠팡 2024년 별점만 남긴 리뷰 수정 여부</b><em>기존 25건과 같은 방식으로 손볼지</em></span></li>
+        <li><span class="box"></span><span><b>경품 이벤트 회원가입 · X 연동 허용 여부</b><em>첫 회차 응모 0건의 원인 — 허용하면 응모 대상이 늘어납니다</em></span></li>
+      </ul>
+      <p class="muted" style="font-size:11.5px;margin:10px 0 0">이 4건은 부이 쪽에서 기다리는 항목입니다. 정해 주실 때 한 줄로 알려주시면 그대로 넘깁니다.</p>
+    </div>
+  </section>
+
   <!-- 2. 체험단 -->
   <section class="card" data-cat="trial" id="trial">
     <div class="card-head">
       <div class="ico" aria-hidden="true">🎁</div>
       <div>
         <h2>체험단</h2>
-        <p>카카오 20/20 가득 · 무신사 웹 6일째 차단 · 오늘 발표 10건</p>
+        <p>카카오 20/20 복구(11:44) · 무신사 웹 6일째 차단 · 오늘 발표 10건 전원 미당첨</p>
       </div>
     </div>
     <div class="card-body">
@@ -455,14 +591,18 @@
 
         <div class="chan">
           <div class="chan-top"><span class="nm">카카오 선물하기</span><span class="pill ok">정상</span><span class="pill">활성 20/20</span></div>
-          <p>12-02 00:5x 점검. PC 웹 정상(8회 연속), 모바일 링크 받기는 사용하지 않음.</p>
-          <p>12-01 발표 3건 <b>전원 미당첨</b> → 빈 3칸을 확률 순으로 접수:</p>
+          <p>12-02 11:22 발표 8건 <b>전원 미당첨</b>(활성 12/20) → 11:44 <b>확률 상위 8건 추가 접수로 20/20 복구</b>:</p>
           <ul>
-            <li>벨벳바니 퍼퓸 핸드세럼 50ml — <b>1.10%</b></li>
-            <li>아로마티카 헤어 퍼퓸 미스트 — <b>0.96%</b></li>
-            <li>김보람초콜릿 밀크 생초콜릿 — <b>0.94%</b></li>
+            <li>코스알엑스 펩타이드 샴푸 100ml — <b>1.64%</b> · 12/14 발표</li>
+            <li>코스알엑스 펩타이드 트리트먼트 60ml — <b>1.62%</b> · 12/14</li>
+            <li>코스알엑스 더 레티놀 0.1 크림 20ml — <b>1.59%</b> · 12/14</li>
+            <li>프레민트 치약&amp;칫솔 1+1세트 — <b>1.53%</b> · 12/10</li>
+            <li>미누 멀티퍼퓸 + 사쉐 세트 — <b>1.29%</b> · 12/14</li>
+            <li>몽클로스 펩타이드 립 세럼 — <b>1.12%</b> · 12/10</li>
+            <li>카밀 케어 립밤 민트 소르베 — <b>0.95%</b> · 12/14</li>
+            <li>플루 테라피 바디워시 3종 — <b>0.72%</b> · 12/14</li>
           </ul>
-          <p class="muted">모집중 415건 · 누적 미당첨 38건(당첨 0) · 다음 후보: 로이체 아로마오일버너 0.50% → 래소미 프로폴리스 0.49%</p>
+          <p class="muted">모집중 415건 · 누적 미당첨 41건(당첨 0) · PC 웹 정상, 모바일 링크 받기는 사용하지 않음. 다음 발표 12-03 원스텝 패드 1건 → 12-04 4건.</p>
         </div>
 
         <div class="chan">
@@ -474,9 +614,9 @@
         </div>
 
         <div class="chan">
-          <div class="chan-top"><span class="nm">네이버 쇼핑 무료체험</span><span class="pill wait">대기 5</span></div>
-          <p><b>오늘 11:00 닥터펩티 2건</b> 발표 · 12-03 닥터시드·후르디아 발표.</p>
-          <p class="muted">11-27 집계 기준 19건 = 미당첨 15 / 대기 4였고, 이후 1건 추가돼 현재 대기 5건.</p>
+          <div class="chan-top"><span class="nm">네이버 쇼핑 무료체험</span><span class="pill wait">대기 3</span></div>
+          <p><b>오늘 11:00 닥터펩티 2건 모두 미당첨</b> → 전체 19건 = 미당첨 16 / 대기 3 / 당첨 0.</p>
+          <p class="muted">남은 대기: 후르디아 레티날 마스크(12-03 09시) · 닥터시드 스크럽 샴푸(12-03 18시) · 앰플엔 시카 PDRN 앰플(12-03 18시).</p>
         </div>
 
         <div class="chan">
@@ -529,7 +669,7 @@
       <div class="ico" aria-hidden="true">✍️</div>
       <div>
         <h2>리뷰</h2>
-        <p>쿠팡 464건 · 11-29 이후 신규 0건 · 쿠팡 글감 소진</p>
+        <p>쿠팡 464건(12-01 점검) · 12-02 부이 1건 신규 저장 · 내 신규 작성 0건</p>
       </div>
     </div>
     <div class="card-body">
@@ -539,6 +679,13 @@
           <small>12-01 04:40 점검 기준(도움 1,737명). 11-29 이후 새로 쓴 리뷰 0건, 12-01 사진 업로드 0건.</small>
         </span>
         <span class="tail"><span class="pill mute">변동 없음</span></span>
+      </div>
+      <div class="row">
+        <span class="when">부이</span>
+        <span class="what"><b>12-02 쿠팡 리뷰 1건 저장</b>
+          <small>부이(vooy)가 저장한 건입니다. 누적 464건은 12-01 04:40 점검값이라 이 1건은 아직 반영 전일 수 있습니다.</small>
+        </span>
+        <span class="tail"><span class="pill info">부이 작업</span></span>
       </div>
       <div class="row">
         <span class="when">11-28분</span>
@@ -697,7 +844,7 @@
         <div class="chan">
           <div class="chan-top"><span class="nm">모니모 · H.Point</span><span class="pill info">알림</span></div>
           <p>출근길 모니모 출석 젤리 알림, H.Point 출석 룰렛 알림 발송 완료.</p>
-          <p class="muted">모니모 가입은 효림님 추천코드 적용, 아름님 코드는 예비.</p>
+          <p class="muted">모니모 가입은 가족 추천코드 적용, 다른 가족 코드는 예비.</p>
         </div>
       </div>
 
@@ -730,11 +877,12 @@
 
 <footer>
   <div class="rule"></div>
-  <p><b>2026-12-02 11:25 KST 기준.</b> 토픽 기록·스케줄 notes·오늘 에피소드에 남은 실제 확인값만 적었고, 확인되지 않은 수치는 비워 두었습니다. 추정으로 채운 항목은 없습니다.</p>
+  <p><b>2026-12-02 15:20 KST 기준.</b> 토픽 기록 · 스케줄 notes · 오늘 에피소드에 남은 실제 확인값만 적었고, 확인되지 않은 수치는 비워 두었습니다. 클로드·부이 항목은 노션 공용 현황판에 각자 남긴 JSON 내용 그대로입니다.</p>
   <p>주소·전화번호·계정 비밀번호 등 민감정보는 이 페이지에 넣지 않았습니다. 링크는 블로그·인스타그램 공개 게시물 주소입니다.</p>
   <div class="src">
     <span>MEMORY.md</span><span>체험단</span><span>앱테크</span><span>네이버 블로그</span><span>인스타 카드뉴스</span>
     <span>카카오 notes</span><span>무신사 notes</span><span>핫딜헌터 notes</span><span>쿠팡 notes</span><span>12-02 에피소드</span>
+    <span>노션 공용 현황판</span>
   </div>
   <p style="margin-top:12px">오이피클 · 비서실 현황판</p>
 </footer>
@@ -755,7 +903,8 @@
         c.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
       sections.forEach(function (s) {
-        s.hidden = !(f === 'all' || s.dataset.cat === f);
+        var cats = (s.dataset.cat || '').split(/\s+/);
+        s.hidden = !(f === 'all' || cats.indexOf(f) !== -1);
       });
     });
   });
@@ -766,6 +915,135 @@
 
   backtop.addEventListener('click', function () {
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+})();
+</script>
+
+<!-- 노션 공용 현황판의 클로드 · 부이 JSON 스냅샷.
+     새 run이 이 블록만 덮어쓰면 아래 렌더러가 화면을 다시 그립니다(지면은 그대로 뒀다가 필요할 때만 교체). -->
+<script type="application/json" id="agents-data">
+{
+  "claude": {
+    "agent": "claude",
+    "updated_at": "2026-12-02 15:20 KST",
+    "status": "연동 완료",
+    "summary": "공용 현황판 연동을 확인하고 첫 현황을 등록했습니다. 이후 작업이 끝날 때마다 이 블록을 갱신합니다.",
+    "kpis": [
+      {"label": "오늘 완료", "value": "1건"},
+      {"label": "진행·대기", "value": "1건"}
+    ],
+    "done": ["공용 현황판 페이지 연동 및 첫 현황 등록"],
+    "pending": ["작업 종료 시마다 현황 갱신"]
+  },
+  "vooy": {
+    "agent": "vooy",
+    "updated_at": "2026-12-02 15:19 KST",
+    "status": "진행 중",
+    "summary": "카드뉴스 23회차 업로드 완료, 쿠팡 리뷰 1건 저장, 경품 자동 응모 시작(첫 회차 0건). 답변 대기 항목 4건.",
+    "kpis": [
+      {"label": "오늘 완료", "value": "2건 (카드뉴스 1회차, 쿠팡 리뷰 1건)"},
+      {"label": "카드뉴스 누적", "value": "23회차"},
+      {"label": "진행·대기", "value": "4건"}
+    ],
+    "done": [
+      {"title": "카드뉴스 매일 06:30 · 21:30 제작·업로드", "detail": "12/02 아침까지 23회차 완료"},
+      {"title": "쿠팡 리뷰 재작성 7건", "detail": "12/01 재작성 · 12/02 신규 1건 저장"},
+      {"title": "경품 이벤트 자동 응모 시작", "detail": "매일 09:30 · 첫 회차 응모 0건(개인정보·실명인증 필요 건 제외)"},
+      {"title": "항공권 최저가 모니터링 중지", "detail": "11월 종료 · 12/01 중지"}
+    ],
+    "pending": [
+      "앱테크 영역 선택",
+      "피클 AI 블로그 첫 주제",
+      "쿠팡 2024년 별점만 남긴 리뷰 수정 여부",
+      "경품 이벤트 회원가입·X 연동 허용 여부"
+    ]
+  }
+}
+</script>
+
+<script>
+/* 클로드 · 부이 현황 렌더러.
+   - 위 JSON의 updated_at이 지면(data-updated)과 다를 때만 다시 그립니다.
+   - done/pending은 문자열 배열도, {title, detail, url, due} 객체 배열도 받습니다. */
+(function () {
+  var el = document.getElementById('agents-data');
+  if (!el) return;
+  var data;
+  try { data = JSON.parse(el.textContent); } catch (e) { return; }
+  if (!data || typeof data !== 'object') return;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function pillClass(s) {
+    s = String(s || '');
+    if (/완료|정상|업로드/.test(s)) return 'ok';
+    if (/진행/.test(s)) return 'wait';
+    if (/대기|선정|준비/.test(s)) return 'info';
+    return 'mute';
+  }
+  function kpisHtml(k) {
+    var rows = [];
+    if (Array.isArray(k)) {
+      k.forEach(function (i) { if (i && typeof i === 'object') rows.push([i.label, i.value]); });
+    } else if (k && typeof k === 'object') {
+      Object.keys(k).forEach(function (n) { rows.push([n, k[n]]); });
+    }
+    if (!rows.length) return '';
+    return '<div class="exp" style="margin-top:12px">' + rows.map(function (r) {
+      return '<div class="erow"><span class="name">' + esc(r[0]) + '</span><span class="val">' + esc(r[1]) + '</span></div>';
+    }).join('') + '</div>';
+  }
+  function itemsHtml(list, kind) {
+    if (!list || !list.length) return '<p class="muted" style="font-size:12.5px;margin:0">없음</p>';
+    return '<ul class="alist">' + list.map(function (it) {
+      var title = '', detail = '', url = '', due = '';
+      if (typeof it === 'string') {
+        title = it;
+      } else if (it && typeof it === 'object') {
+        title = it.title || it.text || it.name || '';
+        detail = it.detail || it.desc || it.note || '';
+        url = it.url || it.link || '';
+        due = it.due || it.deadline || '';
+      }
+      var head = url
+        ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(title) + '</a>'
+        : esc(title);
+      var meta = [due ? '~' + due : '', detail].filter(Boolean).join(' · ');
+      return '<li><span class="dot' + (kind === 'wait' ? ' wait' : '') + '"></span><span>' + head +
+        (meta ? '<small>' + esc(meta) + '</small>' : '') + '</span></li>';
+    }).join('') + '</ul>';
+  }
+  function build(a) {
+    var h = '';
+    h += '<div class="row"><span class="when">상태</span><span class="what"><b>' + esc(a.status) + '</b>' +
+      (a.summary ? '<small>' + esc(a.summary) + '</small>' : '') + '</span><span class="tail"><span class="pill ' +
+      pillClass(a.status) + '">' + esc(a.status) + '</span></span></div>';
+    h += kpisHtml(a.kpis);
+    var done = a.done || [];
+    var pending = a.pending || [];
+    h += '<h3>완료 <span class="hint">' + done.length + '건</span></h3>' + itemsHtml(done, 'done');
+    h += '<h3>진행·대기 <span class="hint">' + pending.length + '건</span></h3>' + itemsHtml(pending, 'wait');
+    if (a.updated_at) h += '<p class="muted" style="font-size:11px;margin:10px 0 0">' + esc(a.updated_at) + ' 갱신</p>';
+    return h;
+  }
+
+  Object.keys(data).forEach(function (key) {
+    var sec = document.querySelector('section[data-agent="' + key + '"]');
+    var a = data[key];
+    if (!sec || !a || typeof a !== 'object') return;
+    var stamp = a.updated_at || '';
+    if (stamp && sec.getAttribute('data-updated') === stamp) return;
+    var host = sec.querySelector('.agent-body');
+    if (!host) return;
+    try {
+      host.innerHTML = build(a);
+      if (stamp) sec.setAttribute('data-updated', stamp);
+      var p = sec.querySelector('.card-head p');
+      if (p) p.textContent = (a.status || '') + (stamp ? ' · ' + stamp + ' 갱신' : '');
+    } catch (e) { /* 실패해도 기존 지면을 그대로 둔다 */ }
   });
 })();
 </script>
