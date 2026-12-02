@@ -117,7 +117,7 @@ pickle.json
 
 ## 아이폰 홈 화면에 추가
 
-1. 사파리에서 이 페이지를 엽니다(GitHub Pages 주소 또는 저장소의 HTML 미리보기).
+1. 사파리에서 이 페이지를 엽니다(`https://pickle-dashboard-b6os.netlify.app` 또는 저장소의 HTML 미리보기).
 2. 하단 **공유** → **홈 화면에 추가**.
 3. 이름은 `비서실 현황판`으로 잡힙니다(`apple-mobile-web-app-title`).
 
@@ -153,7 +153,7 @@ git commit -m "feat: 대시보드 ..."
 git push origin main
 ```
 
-푸시하면 Netlify가 자동 배포합니다(1분 안팎). GitHub Pages를 쓸 경우에도 `main` 기준으로 반영됩니다.
+푸시하면 Netlify가 자동 배포합니다(1분 안팎). 이 저장소는 비공개라 GitHub Pages는 열리지 않고(404), 공개 주소는 Netlify 하나입니다.
 
 ## 파일
 
