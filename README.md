@@ -107,7 +107,7 @@ pickle.json
 
 ### 지켜야 할 것
 
-- `pickle.json`에는 **주소·전화번호·비밀번호·개인 이메일·계정 ID·가족 실명**을 넣지 않습니다. 저장소는 비공개지만 Netlify 배포 주소는 로그인 없이 누구나 열 수 있는 공개 페이지입니다.
+- `pickle.json`에는 **주소·전화번호·비밀번호·개인 이메일·계정 ID·가족 실명**을 넣지 않습니다. 2026-12-10부터 저장소가 공개(Public)로 바뀌어 GitHub Pages와 Netlify 배포 주소 모두 로그인 없이 누구나 열 수 있습니다. 코드·커밋 이력·`ops-board` 브랜치도 함께 공개됩니다.
 - 키 이름을 바꾸면 `index.html`의 `data-pk` 경로도 같이 바꿔야 합니다. 스키마 변경은 이 README에 먼저 적고 양쪽이 맞춘 뒤 푸시합니다.
 - 수치는 근거가 확인된 값만 넣고, 확인하지 못한 항목은 `확인 불가`로 남깁니다.
 
@@ -169,7 +169,12 @@ git commit -m "feat: 대시보드 ..."
 git push origin main
 ```
 
-푸시하면 Netlify가 자동 배포합니다(1분 안팎). 이 저장소는 비공개라 GitHub Pages는 열리지 않고(404), 공개 주소는 Netlify 하나입니다.
+푸시하면 GitHub Pages와 Netlify가 각각 자동 배포합니다(GitHub Pages는 1분 안팎, Netlify는 수십 초).
+
+- **주소(1순위)**: https://wjdaudwns121-png.github.io/pickle-dashboard/ (GitHub Pages, `main` 브랜치 루트 · 무료 · 크레딧 제한 없음)
+- **주소(예비)**: https://pickle-dashboard-b6os.netlify.app (Netlify, 서버 함수 `지시 게시판` 카드는 여기서만 보임)
+
+GitHub Pages는 정적 호스팅이라 `netlify/functions/*`가 실행되지 않아 `지시 게시판` 카드는 숨겨집니다. 아이폰 홈 화면 앱은 새 주소로 다시 추가해야 합니다.
 
 ## 파일
 

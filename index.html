@@ -1517,7 +1517,7 @@
       var drafts = (PK.blog && PK.blog.drafts) || [];
       set('blog', blog.length, '오늘 발행' + (drafts.length ? ' · 임시저장 ' + drafts.length : ''));
       var k = PK.kpis || [];
-      var act = /^(\d+)\s*\//.exec(String((k[0] && k[0].value) || ''));
+      var act = /^(\d+)/.exec(String((k[0] && k[0].value) || ''));
       var win = /^(\d+)\s*\/\s*(\d+)/.exec(String((k[1] && k[1].value) || ''));
       if (act) set('trial', act[1], '활성' + (win ? ' · 오늘 발표 ' + win[2] + ' · 당첨 ' + win[1] : ''));
     }
