@@ -425,6 +425,41 @@
     body{background:#fff}
     section.card{box-shadow:none;break-inside:avoid}
   }
+
+  /* ── 가독성 정리 ─────────────────────── */
+  main > section.off{display:none}
+  .over{display:none !important}
+  .hero{padding-bottom:16px}
+  .hero .sub{display:none}
+  .sum{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:12px}
+  .tile{padding:8px 9px;border-radius:12px}
+  .tile em{font-size:11px;white-space:nowrap}
+  .tile b{font-size:23px}
+  .tile:not(.wide) small{display:none}
+  .tile.wide{display:flex;align-items:center;gap:10px;padding:8px 14px}
+  .tile.wide b{margin:0}
+  .tile.wide small{margin-left:auto}
+  .row{padding:12px 0;border-bottom-style:solid}
+  .row .when{min-width:46px}
+  .row .what small,.todo em,.alist small,.chan p,.agent .sumtext,.agent [data-pk="summary"],.links .tt small,.card-head p{
+    display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+  }
+  .row,.todo li,.alist li,.chan,.agent,.card-head,.links li{cursor:pointer}
+  .card-head.open p,.open .what small,.open em,.alist li.open small,.chan.open p,.agent.open p,.links li.open small{-webkit-line-clamp:unset}
+  .row .what small,.todo em,.alist small{font-size:12.5px;margin-top:3px}
+  h3{font-size:14.5px;margin:26px 0 10px;padding-top:16px;border-top:2px solid var(--line)}
+  h3:first-child{margin-top:0;padding-top:0;border-top:0}
+  h3 .hint{display:block;margin:2px 0 0}
+  .fold-btn{
+    display:block;width:100%;margin:10px 0 0;padding:9px;cursor:pointer;
+    font:inherit;font-size:12.5px;font-weight:700;color:var(--green-600);
+    background:color-mix(in srgb,var(--lime-soft) 50%,transparent);border:0;border-radius:10px;
+  }
+  .fold-btn[hidden]{display:none}
+  @media (prefers-color-scheme: dark){.fold-btn{color:var(--lime)}}
+  .note[data-pk-notes]{padding:0;border:0;background:none}
+  .memo ul li{margin:7px 0}
+  .agents{grid-template-columns:1fr !important}
 </style>
 </head>
 <body>
@@ -452,11 +487,10 @@
 
 <nav class="filters" aria-label="섹션 필터">
   <div class="chips" role="group">
-    <button class="chip" data-filter="all" aria-pressed="true">전체</button>
-    <button class="chip" data-filter="team" aria-pressed="false">클로드·부이</button>
-    <button class="chip" data-filter="claude" aria-pressed="false">클로드</button>
-    <button class="chip" data-filter="vooy" aria-pressed="false">부이</button>
+    <button class="chip" data-filter="home" aria-pressed="true">요약</button>
+    <button class="chip" data-filter="todo" aria-pressed="false">할 일</button>
     <button class="chip" data-filter="today" aria-pressed="false">오늘</button>
+    <button class="chip" data-filter="team" aria-pressed="false">AI 비서</button>
     <button class="chip" data-filter="trial" aria-pressed="false">체험단</button>
     <button class="chip" data-filter="review" aria-pressed="false">리뷰</button>
     <button class="chip" data-filter="blog" aria-pressed="false">블로그</button>
@@ -474,7 +508,7 @@
     <div class="top3-head"><b>승인·답변 대기</b><span id="top3-count"></span></div>
     <ol id="top3-list"></ol>
     <p class="t3-warn" id="top3-warn" hidden></p>
-    <a class="more" href="#today">전체 브리핑 보기 →</a>
+    <button type="button" class="fold-btn" id="top3-more" hidden></button>
   </section>
 
   <!-- 1. 오늘 -->
@@ -563,20 +597,19 @@
           <p data-pk="summary">오늘 발표 10건 확인(전원 미당첨) · 카카오 20/20 복구 · 블로그 5편 발행</p>
           <span class="upd"><span data-pk="updated_at">15:20 KST</span> 갱신</span>
         </div>
-        <div class="agent">
+        <div class="agent" data-who="claude">
           <div class="agent-top"><span class="nm">🟣 클로드</span><span class="pill ok">연동 완료</span></div>
           <p class="role">공용 현황판에 자기 현황을 남깁니다</p>
-          <p>12/12: 경품 신규 후보 0(오이피클 웹 제출 6건) · 피클 전달 대기 16 · 앱테크·체험단 로그 등록 · 블로그 활동 일시중지(보완 1) · 방문자 제안 0/5 대기</p>
+          <p class="sumtext">12/12: 경품 신규 후보 0(오이피클 웹 제출 6건) · 피클 전달 대기 16 · 앱테크·체험단 로그 등록 · 블로그 활동 일시중지(보완 1) · 방문자 제안 0/5 대기</p>
           <span class="upd">2026-12-12 22:00 KST 갱신</span>
         </div>
-        <div class="agent">
+        <div class="agent" data-who="vooy">
           <div class="agent-top"><span class="nm">🔵 부이</span><span class="pill wait">진행 중</span></div>
           <p class="role">카드뉴스 · 쿠팡 리뷰 · 경품 응모</p>
-          <p>카드뉴스 45회차 · 쿠팡 리뷰 2건 저장 · 경품 응모 0건</p>
+          <p class="sumtext">카드뉴스 45회차 · 쿠팡 리뷰 2건 저장 · 경품 응모 0건</p>
           <span class="upd">2026-12-13 20:50 KST 갱신 · 답변 대기 9건</span>
         </div>
       </div>
-      <div class="note"><b>읽는 법:</b> 클로드·부이는 노션 <b>AI 비서실 공용 현황판</b>에 자기 JSON을 남기고, 오이피클이 하루 두 번(09:00 · 21:00) 읽어 이 화면에 합칩니다. 아래 두 섹션은 그 블록에 적힌 내용 그대로입니다.</div>
     </div>
   </section>
 
@@ -940,22 +973,32 @@
 <script>
 (function () {
   var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
-  var sections = Array.prototype.slice.call(document.querySelectorAll('section.card'));
+  var sections = Array.prototype.slice.call(document.querySelectorAll('main > section'));
   var backtop = document.getElementById('backtop');
 
+  /* 탭: 한 번에 한 주제만 보여줍니다. */
+  function show(f) {
+    chips.forEach(function (c) {
+      c.setAttribute('aria-pressed', c.dataset.filter === f ? 'true' : 'false');
+    });
+    document.body.setAttribute('data-view', f);
+    sections.forEach(function (s) {
+      var on;
+      if (s.id === 'top3') on = f === 'home' || f === 'todo';
+      else if (f === 'home') on = s.id === 'team';
+      else on = (s.dataset.cat || '').split(/\s+/).indexOf(f) !== -1;
+      /* 지시 게시판은 서버 응답이 있을 때만 */
+      s.classList.toggle('off', !on);
+    });
+  }
   chips.forEach(function (chip) {
     chip.addEventListener('click', function () {
-      var f = chip.dataset.filter;
-      chips.forEach(function (c) {
-        var on = c === chip;
-        c.setAttribute('aria-pressed', on ? 'true' : 'false');
-      });
-      sections.forEach(function (s) {
-        var cats = (s.dataset.cat || '').split(/\s+/);
-        s.hidden = !(f === 'all' || cats.indexOf(f) !== -1);
-      });
+      show(chip.dataset.filter);
+      var nav = document.querySelector('.filters');
+      if (window.scrollY > nav.offsetTop) window.scrollTo(0, nav.offsetTop);
     });
   });
+  show('home');
 
   window.addEventListener('scroll', function () {
     backtop.classList.toggle('show', window.scrollY > 420);
@@ -1183,7 +1226,7 @@
       (a.summary ? '<small>' + esc(a.summary) + '</small>' : '') + '</span><span class="tail"><span class="pill ' +
       pillClass(a.status) + '">' + esc(a.status) + '</span></span></div>';
     h += kpisHtml(a.kpis);
-    var done = a.done || [];
+    var done = (a.done || []).slice().reverse();
     var pending = a.pending || [];
     h += '<h3>완료 <span class="hint">' + done.length + '건</span></h3>' + itemsHtml(done, 'done');
     h += '<h3>진행·대기 <span class="hint">' + pending.length + '건</span></h3>' + itemsHtml(pending, 'wait');
@@ -1191,12 +1234,23 @@
     return h;
   }
 
+  /* 요약 탭의 클로드·부이 카드도 같은 JSON에서 채웁니다. */
+  Object.keys(data).forEach(function (key) {
+    var card = document.querySelector('.agent[data-who="' + key + '"]');
+    var a = data[key];
+    if (!card || !a) return;
+    var pl = card.querySelector('.pill');
+    pl.textContent = a.status || '';
+    pl.className = 'pill ' + pillClass(a.status);
+    card.querySelector('.sumtext').textContent = a.summary || '';
+    card.querySelector('.upd').textContent = (a.updated_at || '') + ' 갱신 · 대기 ' + (a.pending || []).length + '건';
+  });
+
   Object.keys(data).forEach(function (key) {
     var sec = document.querySelector('section[data-agent="' + key + '"]');
     var a = data[key];
     if (!sec || !a || typeof a !== 'object') return;
     var stamp = a.updated_at || '';
-    if (stamp && sec.getAttribute('data-updated') === stamp) { sec.setAttribute('data-render', 'current'); return; }
     var host = sec.querySelector('.agent-body');
     if (!host) return;
     try {
@@ -1233,7 +1287,7 @@
   var REDACT = /보안\s?메일|로그인\s?경고|개인정보\s?이용|퇴직연금|결제\s?[\d,]+\s?원/;
   /* **굵게** 만 지원하는 최소 마크다운 */
   function md(s) {
-    return esc(scrub(s)).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+    return esc(scrub(s)).replace(/`/g, '').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
   }
   function pill(t, l) {
     return t ? '<span class="pill ' + esc(l || 'mute') + '">' + esc(t) + '</span>' : '';
@@ -1347,7 +1401,10 @@
         if (REDACT.test(String(n))) hidden++; else kept.push(n);
       });
       if (hidden) kept.push('결제·보안 알림 ' + hidden + '건은 공개 화면에서 제외했습니다');
-      el.innerHTML = '<b>' + esc(v.notes_prefix || '') + '</b> ' + kept.map(md).join(' · ');
+      var parts = kept.map(md).join(' · ').split(' · ');
+      el.innerHTML = '<details class="memo"><summary>' + esc(v.notes_prefix || '별도 확인') +
+        ' <span class="cnt">' + parts.length + '건</span></summary><ul class="dbody">' +
+        parts.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></details>';
     });
 
     var kpis = PK.kpis || [];
@@ -1558,10 +1615,10 @@
 
   $$('.tile').forEach(function (t) {
     t.addEventListener('click', function () {
-      var go = t.getAttribute('data-go');
+      var go = { top3: 'todo', vooy: 'team' }[t.getAttribute('data-go')] || t.getAttribute('data-go');
       var chip = $('.chip[data-filter="' + go + '"]');
       if (chip) chip.click();
-      var target = document.getElementById(go);
+      var target = document.getElementById(t.getAttribute('data-go'));
       if (target) window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 60, behavior: 'smooth' });
     });
   });
@@ -1620,11 +1677,54 @@
       .catch(function () {});
   }
 
+  /* 긴 목록은 앞 5개만, 긴 설명은 두 줄만 보여주고 누르면 펼칩니다. */
+  var LIMIT = 5;
+  function tidy() {
+    $$('.fold-btn.auto').forEach(function (b) { b.remove(); });
+    $$('.over').forEach(function (x) { x.classList.remove('over'); });
+    $$('main .card [data-pk-rows], main .card .todo, main .card .alist, main .card .links').forEach(function (box) {
+      var kids = Array.prototype.slice.call(box.children);
+      if (kids.length <= LIMIT + 1) return;
+      kids.slice(LIMIT).forEach(function (k) { k.classList.add('over'); });
+      fold(box, kids.slice(LIMIT));
+    });
+    var t = $$('#top3-list li'), m = $('#top3-more');
+    m.hidden = t.length <= LIMIT;
+    var open = false;
+    function paint() {
+      t.forEach(function (li, i) { li.classList.toggle('over', !open && i >= LIMIT); });
+      m.textContent = open ? '접기' : '전체 ' + t.length + '건 보기';
+    }
+    m.onclick = function () { open = !open; paint(); };
+    paint();
+  }
+  function fold(box, extra) {
+    var b = document.createElement('button');
+    var open = false;
+    b.type = 'button';
+    b.className = 'fold-btn auto';
+    b.textContent = extra.length + '건 더 보기';
+    b.onclick = function () {
+      open = !open;
+      extra.forEach(function (k) { k.classList.toggle('over', !open); });
+      b.textContent = open ? '접기' : extra.length + '건 더 보기';
+    };
+    box.parentNode.insertBefore(b, box.nextSibling);
+  }
+  var CLAMP = '.row .what small, .todo em, .alist small, .chan p, .agent .sumtext, .agent [data-pk="summary"], .links .tt small';
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('a, button, summary')) return;
+    var host = e.target.closest('.row, .todo li, .alist li, .chan, .agent, .links li, .card-head');
+    if (!host) return;
+    host.classList.toggle('open');
+  });
+
   function run() {
     freshness();
     dateAges();
     summary(top3());
     statusBadge();
+    tidy();
   }
   board();
 
