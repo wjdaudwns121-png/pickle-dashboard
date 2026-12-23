@@ -10,7 +10,7 @@ ROOT = pathlib.Path('.assets').resolve(); OUT = pathlib.Path(sys.argv[2]).resolv
 D = json.load(open(sys.argv[1], encoding='utf-8'))
 
 def photo(k):
-    i = PHOTOS[k]; f = ROOT/f'{k}.jpg'
+    k = str(k); i = PHOTOS.get(k) or int(k); f = ROOT/f'{k}.jpg'   # 목록에 없으면 Pexels 사진 ID(숫자)
     if not f.exists():
         subprocess.run(['curl','-sfL','-m','60','-o',str(f),f'https://images.pexels.com/photos/{i}/pexels-photo-{i}.jpeg?cs=tinysrgb&w=1600'],check=True)
     return f.as_uri()
